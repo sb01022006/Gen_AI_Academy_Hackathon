@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CivicMind AI - GenAI Smart City Decision Intelligence Command Center</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;600;700;900&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Ionicons for modern icons -->
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+    <!-- Chart.js for Looker Analytics tab -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="hud-theme">
+    <div class="hud-scanline"></div>
+    <div class="hud-grid-overlay"></div>
+
+    <!-- Main Dashboard Container -->
+    <div class="dashboard-wrapper">
+        
+        <!-- Header with Integrated Nav -->
+        <header class="hud-header">
+            <div class="header-logo">
+                <div class="pulse-node logo-node"></div>
+                <h1>CIVIC<span>MIND</span> <span class="badge">AI</span></h1>
+            </div>
+            
+            <!-- Tab Navigation Bar -->
+            <nav class="hud-nav">
+                <button class="nav-btn active" data-tab="command-center"><ion-icon name="grid-outline"></ion-icon> Live HUD</button>
+                <button class="nav-btn" data-tab="looker-hub"><ion-icon name="bar-chart-outline"></ion-icon> Looker BI</button>
+                <button class="nav-btn" data-tab="adk-desk"><ion-icon name="git-network-outline"></ion-icon> ADK Agent Desk</button>
+                <button class="nav-btn" data-tab="datastore-console"><ion-icon name="server-outline"></ion-icon> AlloyDB & BQ</button>
+                <button class="nav-btn" data-tab="cloudrun-monitor"><ion-icon name="cloud-upload-outline"></ion-icon> DevOps</button>
+            </nav>
+
+            <div class="header-status">
+                <div class="status-item">
+                    <span class="status-dot green"></span>
+                    <span class="status-value highlight-cyan">ACTIVE</span>
+                </div>
+                <div class="status-item">
+                    <span id="live-timer" class="status-value">00:00:00 UTC</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- TAB CONTENT 1: LIVE COMMAND CENTER (HUD) -->
+        <main class="dashboard-grid tab-content active" id="tab-command-center">
+            <!-- COLUMN 1: MAP & SIMULATOR -->
+            <section class="main-panel">
+                <!-- Map Card -->
+                <div class="hud-card map-card">
+                    <div class="card-header">
+                        <div class="header-title-group">
+                            <span class="header-icon"><ion-icon name="map-outline"></ion-icon></span>
+                            <h2>GIS DECISION HUB & SENSOR NETWORK</h2>
+                        </div>
+                        <div class="card-controls">
+                            <button class="map-view-btn active" data-view="all">All Sensors</button>
+                            <button class="map-view-btn" data-view="aqi">AQI</button>
+                            <button class="map-view-btn" data-view="traffic">Traffic</button>
+                            <button class="map-view-btn" data-view="energy">Energy</button>
+                        </div>
+                    </div>
+                    <div class="card-body map-body">
+                        <div class="map-container">
+                            <svg id="city-svg" viewBox="0 0 800 450" width="100%" height="100%">
+                                <defs>
+                                    <radialGradient id="glow-cyan" cx="50%" cy="50%" r="50%">
+                                        <stop offset="0%" stop-color="#00f2fe" stop-opacity="0.3"/>
+                                        <stop offset="100%" stop-color="#00f2fe" stop-opacity="0"/>
+                                    </radialGradient>
+                                    <radialGradient id="glow-emerald" cx="50%" cy="50%" r="50%">
+                                        <stop offset="0%" stop-color="#00E676" stop-opacity="0.3"/>
+                                        <stop offset="100%" stop-color="#00E676" stop-opacity="0"/>
+                                    </radialGradient>
+                                    <radialGradient id="glow-red" cx="50%" cy="50%" r="50%">
+                                        <stop offset="0%" stop-color="#FF3366" stop-opacity="0.4"/>
+                                        <stop offset="100%" stop-color="#FF3366" stop-opacity="0"/>
+                                    </radialGradient>
+                                </defs>
+
+                                <g class="map-gridlines">
+                                    <path d="M 0,50 L 800,50 M 0,100 L 800,100 M 0,150 L 800,150 M 0,200 L 800,200 M 0,250 L 800,250 M 0,300 L 800,300 M 0,350 L 800,350 M 0,400 L 800,400" stroke="rgba(0, 242, 254, 0.05)" stroke-width="1"/>
+                                    <path d="M 100,0 L 100,450 M 200,0 L 200,450 M 300,0 L 300,450 M 400,0 L 400,450 M 500,0 L 500,450 M 600,0 L 600,450 M 700,0 L 700,450" stroke="rgba(0, 242, 254, 0.05)" stroke-width="1"/>
+                                </g>
+
+                                <g class="city-roads" stroke="rgba(255, 255, 255, 0.1)" stroke-width="2" fill="none">
+                                    <path d="M 50,225 L 750,225" />
+                                    <path d="M 400,50 L 400,400" />
+                                    <path d="M 150,100 L 650,100 M 150,350 L 650,350" />
+                                    <path d="M 150,100 L 150,350 M 650,100 L 650,350" />
+                                </g>
+
+                                <g class="sensor-glows">
+                                    <circle id="glow-downtown" cx="400" cy="225" r="90" fill="url(#glow-cyan)"/>
+                                    <circle id="glow-residential" cx="220" cy="150" r="70" fill="url(#glow-emerald)"/>
+                                    <circle id="glow-industrial" cx="580" cy="300" r="80" fill="url(#glow-red)"/>
+                                    <circle id="glow-waterfront" cx="250" cy="320" r="75" fill="url(#glow-cyan)"/>
+                                </g>
+
+                                <g class="city-zones">
+                                    <g class="zone-node active" id="zone-downtown" transform="translate(400, 225)">
+                                        <circle class="outer-node" r="24" fill="rgba(0, 242, 254, 0.15)" stroke="#00f2fe" stroke-width="2" />
+                                        <circle class="inner-node" r="8" fill="#00f2fe" />
+                                        <text y="-32" text-anchor="middle" class="zone-label">DOWNTOWN HUB</text>
+                                    </g>
+                                    <g class="zone-node" id="zone-residential" transform="translate(220, 150)">
+                                        <circle class="outer-node" r="20" fill="rgba(0, 230, 118, 0.15)" stroke="#00E676" stroke-width="2" />
+                                        <circle class="inner-node" r="6" fill="#00E676" />
+                                        <text y="-28" text-anchor="middle" class="zone-label">ECO VALLEY</text>
+                                    </g>
+                                    <g class="zone-node" id="zone-industrial" transform="translate(580, 300)">
+                                        <circle class="outer-node" r="22" fill="rgba(255, 51, 102, 0.15)" stroke="#FF3366" stroke-width="2" />
+                                        <circle class="inner-node" r="7" fill="#FF3366" />
+                                        <text y="-30" text-anchor="middle" class="zone-label">PORT DISTRICT</text>
+                                    </g>
+                                    <g class="zone-node" id="zone-waterfront" transform="translate(250, 320)">
+                                        <circle class="outer-node" r="20" fill="rgba(0, 191, 255, 0.15)" stroke="#00d2ff" stroke-width="2" />
+                                        <circle class="inner-node" r="6" fill="#00d2ff" />
+                                        <text y="-28" text-anchor="middle" class="zone-label">WATERFRONT</text>
+                                    </g>
+                                </g>
+
+                                <g class="incident-markers" id="map-incidents">
+                                    <g class="incident-marker flash-amber" id="marker-pothole" transform="translate(380, 180)">
+                                        <polygon points="0,-12 11,8 -11,8" fill="#FFD700" stroke="#121620" stroke-width="1.5"/>
+                                        <text class="inc-marker-symbol" y="5" text-anchor="middle" font-size="9" font-weight="bold" fill="#000">!</text>
+                                    </g>
+                                    <g class="incident-marker flash-red" id="marker-flood" transform="translate(200, 330)">
+                                        <polygon points="0,-12 11,8 -11,8" fill="#FF3366" stroke="#121620" stroke-width="1.5"/>
+                                        <text class="inc-marker-symbol" y="5" text-anchor="middle" font-size="9" font-weight="bold" fill="#000">!</text>
+                                    </g>
+                                </g>
+                            </svg>
+
+                            <div class="map-overlay-info">
+                                <div class="overlay-row">
+                                    <span class="overlay-label">Zone Focus:</span>
+                                    <span id="active-zone-name" class="overlay-value highlight-cyan">Downtown Hub</span>
+                                </div>
+                                <div class="overlay-row">
+                                    <span class="overlay-label">Zone Safety Rating:</span>
+                                    <span id="active-zone-safety" class="overlay-value highlight-emerald">92%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="zone-metrics-grid">
+                            <div class="zone-metric" data-metric="aqi">
+                                <span class="metric-icon aqi"><ion-icon name="leaf-outline"></ion-icon></span>
+                                <div class="metric-content">
+                                    <span class="metric-label">AQI PM2.5</span>
+                                    <span class="metric-value" id="val-aqi">48 <small class="good">Good</small></span>
+                                </div>
+                            </div>
+                            <div class="zone-metric" data-metric="traffic">
+                                <span class="metric-icon traffic"><ion-icon name="car-sport-outline"></ion-icon></span>
+                                <div class="metric-content">
+                                    <span class="metric-label">Congestion Index</span>
+                                    <span class="metric-value" id="val-traffic">28% <small class="good">Low</small></span>
+                                </div>
+                            </div>
+                            <div class="zone-metric" data-metric="energy">
+                                <span class="metric-icon energy"><ion-icon name="flash-outline"></ion-icon></span>
+                                <div class="metric-content">
+                                    <span class="metric-label">Smart Grid Load</span>
+                                    <span class="metric-value" id="val-energy">62% <small class="normal">Stable</small></span>
+                                </div>
+                            </div>
+                            <div class="zone-metric" data-metric="sentiment">
+                                <span class="metric-icon safety"><ion-icon name="people-outline"></ion-icon></span>
+                                <div class="metric-content">
+                                    <span class="metric-label">Citizen Sentiment</span>
+                                    <span class="metric-value" id="val-sentiment">84% <small class="good">Happy</small></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Policy deck -->
+                <div class="hud-card simulation-card">
+                    <div class="card-header">
+                        <div class="header-title-group">
+                            <span class="header-icon"><ion-icon name="options-outline"></ion-icon></span>
+                            <h2>GENAI PREDICTIVE POLICY INTERVENTION SIMULATOR</h2>
+                        </div>
+                        <div class="card-badge green">Gemini Live Prediction Engine</div>
+                    </div>
+                    <div class="card-body">
+                        <p class="sim-intro">Toggle environmental and transit policies. The Vertex AI backend runs instant forecasts on smart city metrics based on multi-variate modeling.</p>
+                        
+                        <div class="policy-controls-grid">
+                            <div class="policy-control">
+                                <div class="policy-meta">
+                                    <span class="policy-title">ZONING: Restricted Diesel/Heavy Vehicles</span>
+                                    <span class="policy-desc">Bans non-EV heavy transport inside city core zones.</span>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="policy-transit" class="policy-toggle">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="policy-control">
+                                <div class="policy-meta">
+                                    <span class="policy-title">INFRASTRUCTURE: Urban Green Re-forestation</span>
+                                    <span class="policy-desc">Allocates civic funds to construct bio-retaining vertical parks.</span>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="policy-green" class="policy-toggle">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="policy-control">
+                                <div class="policy-meta">
+                                    <span class="policy-title">GRID: Dynamic Peak Shaving</span>
+                                    <span class="policy-desc">Reroutes solar battery energy reserves during highest utility loads.</span>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="policy-grid" class="policy-toggle">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="policy-control">
+                                <div class="policy-meta">
+                                    <span class="policy-title">SAFETY: Adaptive Flood Defense Activation</span>
+                                    <span class="policy-desc">Deploys digital spillway locks and opens dynamic drainage channels.</span>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="policy-flood" class="policy-toggle">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="forecast-panel">
+                            <h3>PREDICTED SYSTEM DELTAS (15m Forecast Window)</h3>
+                            <div class="delta-indicators">
+                                <div class="delta-item" id="delta-aqi">
+                                    <span class="delta-label">AQI PM2.5</span>
+                                    <span class="delta-val">0%</span>
+                                    <span class="delta-trend-icon"><ion-icon name="trending-up-outline"></ion-icon></span>
+                                </div>
+                                <div class="delta-item" id="delta-traffic">
+                                    <span class="delta-label">Congestion Delay</span>
+                                    <span class="delta-val">0%</span>
+                                    <span class="delta-trend-icon"><ion-icon name="trending-up-outline"></ion-icon></span>
+                                </div>
+                                <div class="delta-item" id="delta-energy">
+                                    <span class="delta-label">Grid Relief</span>
+                                    <span class="delta-val">0%</span>
+                                    <span class="delta-trend-icon"><ion-icon name="trending-up-outline"></ion-icon></span>
+                                </div>
+                                <div class="delta-item" id="delta-sentiment">
+                                    <span class="delta-label">Citizen Approval</span>
+                                    <span class="delta-val">0%</span>
+                                    <span class="delta-trend-icon"><ion-icon name="trending-up-outline"></ion-icon></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- COLUMN 2: INCIDENTS & RAG CHAT -->
+            <section class="side-panel">
+                <div class="hud-card incident-card">
+                    <div class="card-header">
+                        <div class="header-title-group">
+                            <span class="header-icon"><ion-icon name="warning-outline"></ion-icon></span>
+                            <h2>MULTIMODAL INCIDENT ANALYZER</h2>
+                        </div>
+                        <div class="card-badge amber">Gemini Multimodal V3</div>
+                    </div>
+                    <div class="card-body">
+                        <p class="section-desc">Report incidents using photos. Gemini will parse the image, classify hazard levels, and initiate agentic responses.</p>
+                        
+                        <div class="presets-section">
+                            <span class="preset-label">Simulate Incident:</span>
+                            <div class="presets-buttons">
+                                <button class="preset-btn" id="btn-preset-flood" data-type="flood">
+                                    <ion-icon name="water"></ion-icon> Flooding
+                                </button>
+                                <button class="preset-btn" id="btn-preset-pothole" data-type="pothole">
+                                    <ion-icon name="construct"></ion-icon> Pothole
+                                </button>
+                                <button class="preset-btn" id="btn-preset-dumping" data-type="dumping">
+                                    <ion-icon name="trash"></ion-icon> Waste
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="upload-zone-wrapper">
+                            <div class="upload-zone" id="drag-drop-zone">
+                                <input type="file" id="file-uploader" accept="image/*" class="file-input">
+                                <div class="upload-prompt">
+                                    <ion-icon name="cloud-upload-outline" class="upload-icon"></ion-icon>
+                                    <p>Drag & Drop or <span class="highlight-cyan">Browse Image</span></p>
+                                    <span class="subtext">Simulate custom incident upload</span>
+                                </div>
+                            </div>
+                            <div class="incident-preview-container hidden" id="incident-preview-box">
+                                <img id="preview-img" src="" alt="Incident Preview">
+                                <button class="clear-preview-btn" id="clear-img-btn"><ion-icon name="close-circle"></ion-icon></button>
+                            </div>
+                        </div>
+
+                        <div class="incident-analysis-result hidden" id="incident-analysis-box">
+                            <div class="result-header">
+                                <span class="highlight-amber font-orbitron"><ion-icon name="analytics-outline"></ion-icon> GEMINI MULTIMODAL VERDICT:</span>
+                                <span class="severity-tag" id="val-severity">MEDIUM SEVERITY</span>
+                            </div>
+                            <div class="result-details">
+                                <div class="detail-row"><strong>Type:</strong> <span id="detail-type">-</span></div>
+                                <div class="detail-row"><strong>Confidence:</strong> <span id="detail-confidence">-</span></div>
+                                <div class="detail-row"><strong>Damage Assessment:</strong> <p id="detail-assessment">-</p></div>
+                                <div class="detail-row"><strong>Target Actions:</strong> <span class="workflow-bubble" id="detail-workflow">-</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hud-card chat-card">
+                    <div class="card-header">
+                        <div class="header-title-group">
+                            <span class="header-icon"><ion-icon name="chatbubbles-outline"></ion-icon></span>
+                            <h2>GEMINI RAG ANALYTICS CHAT</h2>
+                        </div>
+                        <div class="card-badge blue">BigQuery Vector RAG</div>
+                    </div>
+                    <div class="card-body chat-body">
+                        <div class="chat-thread" id="chat-thread-container">
+                            <div class="chat-message system">
+                                <div class="msg-meta">SYSTEM AGENT | 00:00</div>
+                                <div class="msg-content">
+                                    Welcome to the CivicMind Decision Support Terminal. I am your Gemini-powered RAG assistant. Ask me questions about:
+                                    <ul>
+                                        <li>Current city air quality or pollution points.</li>
+                                        <li>Traffic congestion hotspots and patterns.</li>
+                                        <li>Recommended policy settings for energy conservation.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="chat-suggestions">
+                            <button class="chip-btn" data-query="List active traffic bottlenecks and emergency routes.">Traffic bottlenecks?</button>
+                            <button class="chip-btn" data-query="How does restricting diesel vehicles impact public safety and AQI?">Diesel policy impact?</button>
+                            <button class="chip-btn" data-query="What is the air quality status in Eco Valley?">Eco Valley AQI?</button>
+                        </div>
+
+                        <div class="chat-input-area">
+                            <input type="text" id="chat-input-field" placeholder="Ask Gemini supporting analytics..." autocomplete="off">
+                            <button id="send-chat-btn"><ion-icon name="send"></ion-icon></button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- TAB CONTENT 2: LOOKER BI ANALYTICS HUB -->
+        <main class="dashboard-grid tab-content" id="tab-looker-hub">
+            <section class="main-panel full-width-panel">
+                <div class="hud-card looker-container-card">
+                    <div class="card-header">
+                        <div class="header-title-group">
+                            <span class="header-icon"><ion-icon name="analytics"></ion-icon></span>
+                            <h2>LOOKER DECISION INTELLIGENCE REPORT WORKSPACE</h2>
+                        </div>
+                        <div class="card-controls">
+                            <select id="looker-zone-filter" class="hud-select">
+                                <option value="all">All City Zones</option>
+                                <option value="downtown">Downtown Hub</option>
+                                <option value="residential">Eco Valley</option>
+                                <option value="industrial">Port District</option>
+                                <option value="waterfront">Waterfront</option>
+                            </select>
+                            <select class="hud-select">
+                                <option value="24h">Last 24 Hours</option>
+                                <option value="7d">Last 7 Days</option>
+                                <option value="30d">Last 30 Days</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="card-body looker-grid-body">
+                        <!-- Looker Dashboard Grid of Charts -->
+                        <div class="charts-layout-grid">
+                            <div class="chart-box-card">
+                                <h3>TRAFFIC CONGESTION RATIO (24h Trend)</h3>
+                                <div class="chart-canvas-wrapper">
+                                    <canvas id="chart-traffic"></canvas>
+                                </div>
+                            </div>
+                            <div class="chart-box-card">
+                                <h3>AQI PM2.5 POLLUTION DISTRIBUTION</h3>
+                                <div class="chart-canvas-wrapper">
+                                    <canvas id="chart-aqi"></canvas>
+                                </div>
+                            </div>
+                            <div class="chart-box-card">
+                                <h3>SMART GRID POWER GENERATION VS CONSUMPTION (MW)</h3>
+                                <div class="chart-canvas-wrapper">
+                                    <canvas id="chart-energy"></canvas>
+                                </div>
+                            </div>
+                            <div class="chart-box-card">
+                                <h3>CITIZEN APPROVAL RATING BY DISTRICT</h3>
+                                <div class="chart-canvas-wrapper">
+                                    <canvas id="chart-sentiment"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- TAB CONTENT 3: ADK AGENT AUTOMATION DESK -->
+        <main class="dashboard-grid tab-content" id="tab-adk-desk">
+            <section class="main-panel">
+                <div class="hud-card adk-agent-card">
+                    <div class="card-header">
+                        <div class="header-title-group">
+                            <span class="header-icon"><ion-icon name="git-network-outline"></ion-icon></span>
+                            <h2>ADK AUTONOMOUS AGENT ORCHESTRATOR</h2>
+                        </div>
+                        <div class="card-badge green">Gemini Agent 1.5 Pro</div>
+                    </div>
+                    <div class="card-body adk-agent-body">
+                        <div class="config-group">
+                            <label>Agent System Instructions (Prompt Template)</label>
+                            <textarea class="hud-textarea" readonly>You are the CivicMind Autonomous Smart City Orchestrator. You leverage real-time sensor streams from AlloyDB databases, process citizen reports via Gemini Vision, and run traffic/emissions predictive forecasts. You are authorized to toggle green light patterns, reroute utility batteries, and dispatch local cleanup crews when safety thresholds are breached.</textarea>
+                        </div>
+                        
+                        <div class="config-group">
+                            <label>Configured Function Tools (ADK Toolset)</label>
+                            <div class="adk-tools-list">
+                                <div class="tool-item">
+                                    <span class="tool-name">adjust_traffic_timers</span>
+                                    <span class="tool-desc">Modifies light intervals to relieve bottlenecks.</span>
+                                </div>
+                                <div class="tool-item">
+                                    <span class="tool-name">route_spillway_valves</span>
+                                    <span class="tool-desc">Opens safety spillway gates in flooded areas.</span>
+                                </div>
+                                <div class="tool-item">
+                                    <span class="tool-name">allocate_smart_grid_reserves</span>
+                                    <span class="tool-desc">Performs peak-shaving maneuvers on microgrids.</span>
+                                </div>
+                                <div class="tool-item">
+                                    <span class="tool-name">dispatch_municipal_crew</span>
+                                    <span class="tool-desc">Creates AlloyDB tickets to dispatch trucks.</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="side-panel">
+                <div class="hud-card adk-planner-card">
+                    <div class="card-header">
+                        <div class="header-title-group">
+                            <span class="header-icon"><ion-icon name="list-outline"></ion-icon></span>
+                            <h2>LIVE AGENT TASK PLANNER</h2>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <p class="section-desc">Observe the ADK agent scheduling and executing workflows dynamically based on city thresholds.</p>
+                        
+                        <div class="task-planning-list" id="adk-task-queue">
+                            <div class="adk-task-item done">
+                                <div class="task-meta">
+                                    <span class="task-status">COMPLETED</span>
+                                    <span class="task-time">01:10 UTC</span>
+                                </div>
+                                <h4>Downtown incident cleanup request</h4>
+                                <p>Sanitation ticket #TK-8374 created. Flatbed dispatched.</p>
+                            </div>
+                            <div class="adk-task-item active">
+                                <div class="task-meta">
+                                    <span class="task-status">RUNNING</span>
+                                    <span class="task-time">01:34 UTC</span>
+                                </div>
+                                <h4>Grid Load Balance Optimization</h4>
+                                <p>Checking peak shaving capacity in Eco Valley battery cells.</p>
+                            </div>
+                            <div class="adk-task-item pending">
+                                <div class="task-meta">
+                                    <span class="task-status">PENDING</span>
+                                    <span class="task-time">01:45 UTC</span>
+                                </div>
+                                <h4>AQI Threshold Forecast check</h4>
+                                <p>Scheduled execution to verify if restricted zones need extension.</p>
+                            </div>
+                        </div>
+
+                        <div class="commit-instruction-area">
+                            <label>Deploy Custom ADK Instruction</label>
+                            <div class="instruction-input-row">
+                                <input type="text" id="adk-instruction-input" placeholder="e.g. Optimize grid load in Port District now." autocomplete="off">
+                                <button id="btn-adk-commit"><ion-icon name="flash-outline"></ion-icon></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- TAB CONTENT 4: ALLOYDB & BIGQUERY DATASTORE -->
+        <main class="dashboard-grid tab-content" id="tab-datastore-console">
+            <!-- SQL Editor Column -->
+            <section class="main-panel">
+                <div class="hud-card query-editor-card">
+                    <div class="card-header">
+                        <div class="header-title-group">
+                            <span class="header-icon"><ion-icon name="code-working-outline"></ion-icon></span>
+                            <h2>BIGQUERY & ALLOYDB DATA EXPLORER</h2>
+                        </div>
+                        <div class="card-badge blue">SQL Work Bench</div>
+                    </div>
+                    <div class="card-body query-editor-body">
+                        <div class="editor-header-controls">
+                            <span class="editor-label">SQL Editor Query Templates:</span>
+                            <select id="query-template-select" class="hud-select">
+                                <option value="q1">BigQuery: Select PM2.5 Telemetry Log</option>
+                                <option value="q2">AlloyDB: Select Dispatch Crews</option>
+                                <option value="q3">BigQuery: Vector Search similarity check</option>
+                            </select>
+                        </div>
+
+                        <div class="sql-editor-container">
+                            <textarea id="sql-textarea" class="sql-code-editor">SELECT * FROM BigQuery.smartcity_sensors.pm25_telemetry ORDER BY timestamp DESC LIMIT 5;</textarea>
+                        </div>
+
+                        <div class="editor-action-row">
+                            <button id="btn-run-query" class="hud-btn-primary"><ion-icon name="play-outline"></ion-icon> Run SQL Query</button>
+                            <span id="query-execution-time" class="highlight-cyan font-orbitron">0.024s Execution</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Query Result Grid -->
+                <div class="hud-card query-result-card">
+                    <div class="card-header">
+                        <div class="header-title-group">
+                            <span class="header-icon"><ion-icon name="grid-outline"></ion-icon></span>
+                            <h2>DATASET ROW VIEWER</h2>
+                        </div>
+                    </div>
+                    <div class="card-body result-table-body">
+                        <div class="table-scroll-wrapper">
+                            <table id="sql-result-table" class="hud-table">
+                                <thead>
+                                    <!-- Dynamic headers -->
+                                </thead>
+                                <tbody>
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Datastore Schema Tree Column -->
+            <section class="side-panel">
+                <div class="hud-card schema-tree-card">
+                    <div class="card-header">
+                        <div class="header-title-group">
+                            <span class="header-icon"><ion-icon name="file-tray-stacked-outline"></ion-icon></span>
+                            <h2>SYSTEM DATABASE SCHEMAS</h2>
+                        </div>
+                    </div>
+                    <div class="card-body schema-body">
+                        <div class="schema-tree">
+                            <div class="tree-node parent">
+                                <ion-icon name="logo-google"></ion-icon> <strong>BigQuery (Analytics & Vector)</strong>
+                                <div class="tree-children">
+                                    <div class="tree-node child"><ion-icon name="table-outline"></ion-icon> smartcity_sensors.pm25_telemetry</div>
+                                    <div class="tree-node child"><ion-icon name="table-outline"></ion-icon> policy_simulations.emissions_forecast</div>
+                                    <div class="tree-node child"><ion-icon name="search-circle-outline"></ion-icon> smartcity_embeddings (Vector Index)</div>
+                                </div>
+                            </div>
+                            <div class="tree-node parent">
+                                <ion-icon name="server-outline"></ion-icon> <strong>AlloyDB (Operational Datastore)</strong>
+                                <div class="tree-children">
+                                    <div class="tree-node child"><ion-icon name="table-outline"></ion-icon> dispatch_resources.active_trucks</div>
+                                    <div class="tree-node child"><ion-icon name="table-outline"></ion-icon> smart_grid_controllers</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- TAB CONTENT 5: CLOUD RUN & DEVOPS CONTROL -->
+        <main class="dashboard-grid tab-content" id="tab-cloudrun-monitor">
+            <section class="main-panel">
+                <div class="hud-card devops-card">
+                    <div class="card-header">
+                        <div class="header-title-group">
+                            <span class="header-icon"><ion-icon name="hardware-chip-outline"></ion-icon></span>
+                            <h2>CLOUD RUN SERVICE MONITOR</h2>
+                        </div>
+                        <div class="card-badge green">Healthy (100% Traffic)</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="service-metrics-grid">
+                            <div class="devops-metric-card">
+                                <h4>active-server (Cloud Run)</h4>
+                                <div class="progress-bar-group">
+                                    <span>CPU Allocation (2 vCPU)</span>
+                                    <div class="meter-bar"><div class="meter-fill green" id="devops-cpu-bar" style="width: 24%"></div></div>
+                                    <span class="meter-val" id="devops-cpu-text">24.2%</span>
+                                </div>
+                                <div class="progress-bar-group">
+                                    <span>Memory Allocation (2 GiB)</span>
+                                    <div class="meter-bar"><div class="meter-fill cyan" style="width: 48%"></div></div>
+                                    <span class="meter-val">982 MiB (48%)</span>
+                                </div>
+                            </div>
+                            <div class="devops-metric-card">
+                                <h4>process-image (Cloud Function)</h4>
+                                <div class="detail-row"><strong>Trigger:</strong> <span>HTTP Upload</span></div>
+                                <div class="detail-row"><strong>Total Executions:</strong> <span id="devops-func-execs">2</span></div>
+                                <div class="detail-row"><strong>Execution Timeout:</strong> <span>60s</span></div>
+                            </div>
+                        </div>
+
+                        <!-- DevOps Deployment Log Terminal -->
+                        <div class="deploy-terminal-wrapper">
+                            <h3>BUILD & CONTAINER DEPLOYMENT CONSOLE LOGS</h3>
+                            <div class="deploy-terminal-body" id="deploy-terminal-box">
+                                <div class="term-line">[SYSTEM] Cloud Run microservice initialized...</div>
+                                <div class="term-line">[SYSTEM] Active container image: gcr.io/civicmind-ai/active-server:v1.0.0</div>
+                                <div class="term-line">[SYSTEM] Listening for requests on port 8080.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="side-panel">
+                <div class="hud-card devops-actions-card">
+                    <div class="card-header">
+                        <div class="header-title-group">
+                            <span class="header-icon"><ion-icon name="rocket-outline"></ion-icon></span>
+                            <h2>DEVOPS OPERATIONS</h2>
+                        </div>
+                    </div>
+                    <div class="card-body devops-actions-body">
+                        <p class="section-desc">Simulate a Google Cloud Build pipeline triggering a rolling update of the Cloud Run microservice.</p>
+                        
+                        <button id="btn-deploy-build" class="hud-btn-primary full-width-btn">
+                            <ion-icon name="git-branch-outline"></ion-icon> Trigger Cloud Run Build v2.0
+                        </button>
+                        
+                        <div class="build-progress-box hidden" id="build-progress-container">
+                            <div class="build-spinner"></div>
+                            <span>Cloud Build Pipeline in progress...</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- BOTTOM CONSOLE AREA: TERMINAL & RESPONSIBLE AI -->
+        <footer class="hud-footer">
+            <!-- Agent Reasoner Console -->
+            <div class="hud-card console-card">
+                <div class="card-header">
+                    <div class="header-title-group">
+                        <span class="header-icon-terminal"><ion-icon name="terminal-outline"></ion-icon></span>
+                        <h2 class="font-orbitron">GEMINI AGENT SYSTEM REASONING PIPELINE (ADK AGENTIC LOOP)</h2>
+                    </div>
+                    <div class="console-metrics">
+                        <span>Llama-Guard: <small class="green">SAFE</small></span>
+                        <span>Tool Calls: <span id="tool-calls-count" class="highlight-cyan">0</span></span>
+                    </div>
+                </div>
+                <div class="card-body console-body">
+                    <div class="console-log" id="console-log-box">
+                        <div class="log-entry system">[SYSTEM INIT] Starting Gemini Agent workflow environment... Done.</div>
+                        <div class="log-entry system">[SYSTEM INIT] BigQuery and Vertex Vector database connections established.</div>
+                        <div class="log-entry system">[SYSTEM INIT] Listening for system events, telemetry changes, and citizen reports...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Responsible AI Panel -->
+            <div class="hud-card guardrails-card">
+                <div class="card-header">
+                    <div class="header-title-group">
+                        <span class="header-icon"><ion-icon name="shield-checkmark-outline"></ion-icon></span>
+                        <h2>RESPONSIBLE AI & POLICY GUARDRAILS</h2>
+                    </div>
+                </div>
+                <div class="card-body guardrails-body">
+                    <div class="guardrail-meters">
+                        <div class="meter-item">
+                            <div class="meter-meta">
+                                <span class="meter-name">Safety Threshold</span>
+                                <span class="meter-val" id="meter-safety-val">99.8%</span>
+                            </div>
+                            <div class="meter-bar">
+                                <div class="meter-fill green" style="width: 99.8%"></div>
+                            </div>
+                        </div>
+
+                        <div class="meter-item">
+                            <div class="meter-meta">
+                                <span class="meter-name">Factuality/Groundedness</span>
+                                <span class="meter-val" id="meter-fact-val">98.4%</span>
+                            </div>
+                            <div class="meter-bar">
+                                <div class="meter-fill green" style="width: 98.4%"></div>
+                            </div>
+                        </div>
+
+                        <div class="meter-item">
+                            <div class="meter-meta">
+                                <span class="meter-name">Decision Explanation Confidence</span>
+                                <span class="meter-val" id="meter-conf-val">95.0%</span>
+                            </div>
+                            <div class="meter-bar">
+                                <div class="meter-fill cyan" style="width: 95.0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="citations-box">
+                        <span class="cit-header"><ion-icon name="document-text-outline"></ion-icon> Grounding Data Sources:</span>
+                        <div class="citations-list" id="citations-list-container">
+                            <span class="cit-badge">BigQuery.smartcity_sensors.pm25_telemetry</span>
+                            <span class="cit-badge">Vertex.city_policy_guidelines_2026</span>
+                            <span class="cit-badge">AlloyDB.dispatch_resources.active_trucks</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Script imports -->
+    <script src="app.js"></script>
+</body>
+</html>
